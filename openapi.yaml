@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: Task Manager API
+  version: 0.1.0
+  description: API do gerenciador de tarefas (projeto de estudo em SDD).
+servers:
+  - url: http://localhost:8000
+    description: Servidor local de desenvolvimento
+paths:
+  /health:
+    get:
+      summary: Verifica se a API está no ar
+      operationId: health_check
+      responses:
+        "200":
+          description: API saudável
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /tasks:
+    get:
+      summary: Lista tarefas
+      operationId: list_tasks
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filtra por estado da tarefa
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+      responses:
+        "200":
+          description: Lista de tarefas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      summary: Cria uma tarefa
+      operationId: create_task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreate"
+      responses:
+        "201":
+          description: Tarefa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /tasks/{task_id}:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        description: Identificador da tarefa
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Busca uma tarefa pelo ID
+      operationId: get_task
+      responses:
+        "200":
+          description: Tarefa encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      summary: Substitui uma tarefa
+      operationId: update_task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Tarefa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    delete:
+      summary: Remove uma tarefa
+      operationId: delete_task
+      responses:
+        "204":
+          description: Tarefa removida
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  schemas:
+    TaskStatus:
+      type: string
+      enum: [todo, in_progress, done]
+      description: Estado de uma tarefa.
+
+    Task:
+      type: object
+      required: [id, title, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identificador único.
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Estudar SDD
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          example: Escrever a spec antes do código
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    TaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Estudar SDD
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+          example: Tarefa não encontrada
+
+  responses:
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ValidationError:
+      description: Dados de entrada inválidos
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
