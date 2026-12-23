@@ -1,7 +1,8 @@
 # Task Manager
 
 Gerenciador de tarefas simples, criado como projeto de estudo de
-**Spec-Driven Development (SDD)** usando o [OpenCode](https://opencode.ai).
+**Spec-Driven Development (SDD)** — iniciado no [OpenCode](https://opencode.ai)
+e adaptado para o **Google Antigravity**.
 
 A ideia central: **a especificação é a fonte de verdade** — primeiro escrevemos
 o contrato (`docs/spec.md` + `openapi.yaml`), e só depois implementamos o código
@@ -21,7 +22,8 @@ a partir dele.
 
 ```
 .
-├── .opencode/          # Config do fluxo SDD (agent + skill)
+├── AGENTS.md           # Constituição e regras permanentes de SDD (Antigravity)
+├── .agents/            # Config do fluxo SDD para Antigravity (agent + skill)
 ├── docs/spec.md        # Requisitos e critérios de aceite
 ├── openapi.yaml        # Contrato da API (fonte de verdade)
 ├── backend/            # API FastAPI
@@ -46,4 +48,4 @@ docker compose up --build
 4. **Teste** — testes de contrato contra a spec
 5. **Refine** — mudanças começam pela spec
 
-Mais detalhes na skill `.opencode/skills/sdd/SKILL.md`.
+Mais detalhes em `AGENTS.md` e na skill `.agents/skills/sdd/SKILL.md`.
