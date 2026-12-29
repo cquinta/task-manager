@@ -1,0 +1,8 @@
+target-version = "py312"
+
+[lint.isort]
+known-first-party = ["app"]
+known-third-party = ["alembic"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
